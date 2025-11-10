@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Administração - Visualizar Banco de Dados</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 1.1em;
+        }
+
+        .nav {
+            background: #f8f9fa;
+            padding: 20px;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            border-bottom: 2px solid #e9ecef;
+        }
+
+        .nav-btn {
+            padding: 12px 24px;
+            background: white;
+            border: 2px solid #667eea;
+            color: #667eea;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1em;
+            transition: all 0.3s;
+            font-weight: 600;
+        }
+
+        .nav-btn:hover {
+            background: #667eea;
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        .nav-btn.active {
+            background: #667eea;
+            color: white;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .section {
+            display: none;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .stat-card h3 {
+            font-size: 1.1em;
+            margin-bottom: 10px;
+            opacity: 0.9;
+        }
+
+        .stat-card .number {
+            font-size: 2.5em;
+            font-weight: bold;
+        }
+
+        .table-container {
+            overflow-x: auto;
+            margin-top: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+        }
+
+        thead {
+            background: #667eea;
+            color: white;
+        }
+
+        th {
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.9em;
+            letter-spacing: 0.5px;
+        }
+
+        td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        tbody tr:hover {
+            background: #f8f9fa;
+        }
+
+        tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: 600;
+        }
+
+        .badge-vermelho { background: #dc3545; color: white; }
+        .badge-laranja { background: #fd7e14; color: white; }
+        .badge-amarelo { background: #ffc107; color: #333; }
+        .badge-verde { background: #28a745; color: white; }
+        .badge-azul { background: #007bff; color: white; }
+
+        .query-box {
+            margin-bottom: 20px;
+        }
+
+        .query-box textarea {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .query-box button {
+            margin-top: 10px;
+            padding: 12px 30px;
+            background: #28a745;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .query-box button:hover {
+            background: #218838;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(40, 167, 69, 0.4);
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #667eea;
+            font-size: 1.2em;
+        }
+
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+            border: 1px solid #f5c6cb;
+        }
+
+        .info {
+            background: #d1ecf1;
+            color: #0c5460;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+            border: 1px solid #bee5eb;
+        }
+
+        .back-btn {
+            display: inline-block;
+            margin-bottom: 20px;
+            padding: 10px 20px;
+            background: #6c757d;
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            transition: all 0.3s;
+        }
+
+        .back-btn:hover {
+            background: #5a6268;
+            transform: translateX(-3px);
+        }
+
+        .refresh-btn {
+            padding: 8px 16px;
+            background: #17a2b8;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9em;
+            margin-left: 10px;
+        }
+
+        .refresh-btn:hover {
+            background: #138496;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🗄️ Visualização do Banco de Dados</h1>
+            <p>Sistema de Gestão de Pacientes - Administração</p>
+        </div>
+
+        <div class="nav">
+            <button class="nav-btn active" onclick="showSection('estatisticas')">📊 Estatísticas</button>
+            <button class="nav-btn" onclick="showSection('pacientes')">👥 Pacientes</button>
+            <button class="nav-btn" onclick="showSection('usuarios')">👤 Usuários</button>
+            <button class="nav-btn" onclick="showSection('historico')">📝 Histórico</button>
+            <button class="nav-btn" onclick="showSection('evolucoes')">🏥 Evoluções</button>
+            <button class="nav-btn" onclick="showSection('query')">🔍 Query SQL</button>
+            <a href="/dashboard" class="nav-btn" style="text-decoration: none; text-align: center;">← Voltar</a>
+        </div>
+
+        <div class="content">
+            <!-- Estatísticas -->
+            <div id="estatisticas" class="section active">
+                <h2>Estatísticas do Banco de Dados</h2>
+                <div id="statsContent" class="loading">Carregando estatísticas...</div>
+            </div>
+
+            <!-- Pacientes -->
+            <div id="pacientes" class="section">
+                <h2>Pacientes <button class="refresh-btn" onclick="loadPacientes()">🔄 Atualizar</button></h2>
+                <div id="pacientesContent" class="loading">Carregando pacientes...</div>
+            </div>
+
+            <!-- Usuários -->
+            <div id="usuarios" class="section">
+                <h2>Usuários <button class="refresh-btn" onclick="loadUsuarios()">🔄 Atualizar</button></h2>
+                <div id="usuariosContent" class="loading">Carregando usuários...</div>
+            </div>
+
+            <!-- Histórico -->
+            <div id="historico" class="section">
+                <h2>Histórico de Movimentações <button class="refresh-btn" onclick="loadHistorico()">🔄 Atualizar</button></h2>
+                <div id="historicoContent" class="loading">Carregando histórico...</div>
+            </div>
+
+            <!-- Evoluções -->
+            <div id="evolucoes" class="section">
+                <h2>Evoluções Médicas <button class="refresh-btn" onclick="loadEvolucoes()">🔄 Atualizar</button></h2>
+                <div id="evolucoesContent" class="loading">Carregando evoluções...</div>
+            </div>
+
+            <!-- Query SQL -->
+            <div id="query" class="section">
+                <h2>Query SQL Personalizada</h2>
+                <div class="info">
+                    ⚠️ <strong>Atenção:</strong> Apenas queries SELECT são permitidas por segurança.
+                </div>
+                <div class="query-box">
+                    <textarea id="sqlQuery" placeholder="Digite sua query SQL aqui (apenas SELECT)...">SELECT * FROM pacientes LIMIT 10;</textarea>
+                    <button onclick="executeQuery()">▶️ Executar Query</button>
+                </div>
+                <div id="queryContent"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:3000/api/admin';
+
+        // Função para trocar de seção
+        function showSection(sectionId) {
+            // Esconder todas as seções
+            document.querySelectorAll('.section').forEach(section => {
+                section.classList.remove('active');
+            });
+            
+            // Remover active de todos os botões
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            // Mostrar seção selecionada
+            document.getElementById(sectionId).classList.add('active');
+            
+            // Ativar botão correspondente
+            event.target.classList.add('active');
+            
+            // Carregar dados da seção
+            loadSectionData(sectionId);
+        }
+
+        // Carregar dados da seção
+        function loadSectionData(sectionId) {
+            switch(sectionId) {
+                case 'estatisticas':
+                    loadEstatisticas();
+                    break;
+                case 'pacientes':
+                    loadPacientes();
+                    break;
+                case 'usuarios':
+                    loadUsuarios();
+                    break;
+                case 'historico':
+                    loadHistorico();
+                    break;
+                case 'evolucoes':
+                    loadEvolucoes();
+                    break;
+            }
+        }
+
+        // Carregar estatísticas
+        async function loadEstatisticas() {
+            try {
+                const response = await fetch(`${API_BASE}/estatisticas`);
+                const result = await response.json();
+                
+                if (result.success) {
+                    const stats = result.data;
+                    const html = `
+                        <div class="stats-grid">
+                            <div class="stat-card">
+                                <h3>Total de Usuários</h3>
+                                <div class="number">${stats.users || 0}</div>
+                            </div>
+                            <div class="stat-card">
+                                <h3>Total de Pacientes</h3>
+                                <div class="number">${stats.pacientes || 0}</div>
+                            </div>
+                            <div class="stat-card">
+                                <h3>Registros no Histórico</h3>
+                                <div class="number">${stats.historico || 0}</div>
+                            </div>
+                            <div class="stat-card">
+                                <h3>Evoluções Médicas</h3>
+                                <div class="number">${stats.evolucoes || 0}</div>
+                            </div>
+                            <div class="stat-card">
+                                <h3>Pacientes Críticos (Vermelho)</h3>
+                                <div class="number">${stats.pacientes_vermelho || 0}</div>
+                            </div>
+                            <div class="stat-card">
+                                <h3>Pacientes Urgentes (Laranja)</h3>
+                                <div class="number">${stats.pacientes_laranja || 0}</div>
+                            </div>
+                            <div class="stat-card">
+                                <h3>Pacientes Amarelos</h3>
+                                <div class="number">${stats.pacientes_amarelo || 0}</div>
+                            </div>
+                            <div class="stat-card">
+                                <h3>Pacientes Verdes</h3>
+                                <div class="number">${stats.pacientes_verde || 0}</div>
+                            </div>
+                        </div>
+                        <h3 style="margin-top: 30px;">Pacientes por Setor</h3>
+                        <div class="table-container">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Setor</th>
+                                        <th>Quantidade</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    ${Object.entries(stats.por_setor || {}).map(([setor, total]) => `
+                                        <tr>
+                                            <td>${setor}</td>
+                                            <td><strong>${total}</strong></td>
+                                        </tr>
+                                    `).join('') || '<tr><td colspan="2">Nenhum dado disponível</td></tr>'}
+                                </tbody>
+                            </table>
+                        </div>
+                    `;
+                    document.getElementById('statsContent').innerHTML = html;
+                }
+            } catch (error) {
+                document.getElementById('statsContent').innerHTML = `<div class="error">Erro ao carregar estatísticas: ${error.message}</div>`;
+            }
+        }
+
+        // Carregar pacientes
+        async function loadPacientes() {
+            try {
+                const response = await fetch(`${API_BASE}/tabelas/pacientes/dados?limit=100`);
+                const result = await response.json();
+                
+                if (result.success) {
+                    const pacientes = result.data;
+                    const html = `
+                        <div class="info">
+                            Total de pacientes: <strong>${result.total}</strong> | 
+                            Exibindo: <strong>${pacientes.length}</strong>
+                        </div>
+                        <div class="table-container">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Senha</th>
+                                        <th>Nome</th>
+                                        <th>CPF</th>
+                                        <th>Idade</th>
+                                        <th>Risco</th>
+                                        <th>Setor</th>
+                                        <th>Data Cadastro</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    ${pacientes.map(p => `
+                                        <tr>
+                                            <td>${p.id}</td>
+                                            <td><strong>${p.ticket_number}</strong></td>
+                                            <td>${p.name}</td>
+                                            <td>${p.cpf || '-'}</td>
+                                            <td>${p.age || '-'}</td>
+                                            <td><span class="badge badge-${p.risk_level || 'azul'}">${p.risk_level || 'azul'}</span></td>
+                                            <td>${p.current_sector}</td>
+                                            <td>${new Date(p.created_at).toLocaleString('pt-BR')}</td>
+                                        </tr>
+                                    `).join('') || '<tr><td colspan="8">Nenhum paciente cadastrado</td></tr>'}
+                                </tbody>
+                            </table>
+                        </div>
+                    `;
+                    document.getElementById('pacientesContent').innerHTML = html;
+                }
+            } catch (error) {
+                document.getElementById('pacientesContent').innerHTML = `<div class="error">Erro ao carregar pacientes: ${error.message}</div>`;
+            }
+        }
+
+        // Carregar usuários
+        async function loadUsuarios() {
+            try {
+                const response = await fetch(`${API_BASE}/tabelas/users/dados`);
+                const result = await response.json();
+                
+                if (result.success) {
+                    const users = result.data;
+                    const html = `
+                        <div class="info">
+                            Total de usuários: <strong>${result.total}</strong>
+                        </div>
+                        <div class="table-container">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Username</th>
+                                        <th>Nome</th>
+                                        <th>Perfil</th>
+                                        <th>Data Cadastro</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    ${users.map(u => `
+                                        <tr>
+                                            <td>${u.id}</td>
+                                            <td><strong>${u.username}</strong></td>
+                                            <td>${u.name}</td>
+                                            <td><span class="badge badge-azul">${u.role}</span></td>
+                                            <td>${new Date(u.created_at).toLocaleString('pt-BR')}</td>
+                                        </tr>
+                                    `).join('') || '<tr><td colspan="5">Nenhum usuário cadastrado</td></tr>'}
+                                </tbody>
+                            </table>
+                        </div>
+                    `;
+                    document.getElementById('usuariosContent').innerHTML = html;
+                }
+            } catch (error) {
+                document.getElementById('usuariosContent').innerHTML = `<div class="error">Erro ao carregar usuários: ${error.message}</div>`;
+            }
+        }
+
+        // Carregar histórico
+        async function loadHistorico() {
+            try {
+                const response = await fetch(`${API_BASE}/tabelas/historico/dados?limit=100`);
+                const result = await response.json();
+                
+                if (result.success) {
+                    const historico = result.data;
+                    const html = `
+                        <div class="info">
+                            Total de registros: <strong>${result.total}</strong> | 
+                            Exibindo: <strong>${historico.length}</strong>
+                        </div>
+                        <div class="table-container">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Paciente ID</th>
+                                        <th>Senha</th>
+                                        <th>Origem</th>
+                                        <th>Destino</th>
+                                        <th>Usuário</th>
+                                        <th>Tipo</th>
+                                        <th>Data</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    ${historico.map(h => `
+                                        <tr>
+                                            <td>${h.id}</td>
+                                            <td>${h.paciente_id}</td>
+                                            <td><strong>${h.ticket_number}</strong></td>
+                                            <td>${h.setor_origem || '-'}</td>
+                                            <td>${h.setor_destino}</td>
+                                            <td>${h.usuario}</td>
+                                            <td><span class="badge badge-azul">${h.tipo}</span></td>
+                                            <td>${new Date(h.created_at).toLocaleString('pt-BR')}</td>
+                                        </tr>
+                                    `).join('') || '<tr><td colspan="8">Nenhum registro no histórico</td></tr>'}
+                                </tbody>
+                            </table>
+                        </div>
+                    `;
+                    document.getElementById('historicoContent').innerHTML = html;
+                }
+            } catch (error) {
+                document.getElementById('historicoContent').innerHTML = `<div class="error">Erro ao carregar histórico: ${error.message}</div>`;
+            }
+        }
+
+        // Carregar evoluções
+        async function loadEvolucoes() {
+            try {
+                const response = await fetch(`${API_BASE}/tabelas/evolucoes/dados?limit=100`);
+                const result = await response.json();
+                
+                if (result.success) {
+                    const evolucoes = result.data;
+                    const html = `
+                        <div class="info">
+                            Total de evoluções: <strong>${result.total}</strong> | 
+                            Exibindo: <strong>${evolucoes.length}</strong>
+                        </div>
+                        <div class="table-container">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Paciente ID</th>
+                                        <th>Setor</th>
+                                        <th>Usuário</th>
+                                        <th>Sintomas</th>
+                                        <th>Diagnóstico</th>
+                                        <th>Data</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    ${evolucoes.map(e => `
+                                        <tr>
+                                            <td>${e.id}</td>
+                                            <td>${e.paciente_id}</td>
+                                            <td>${e.setor}</td>
+                                            <td>${e.usuario}</td>
+                                            <td>${e.sintomas ? (e.sintomas.length > 50 ? e.sintomas.substring(0, 50) + '...' : e.sintomas) : '-'}</td>
+                                            <td>${e.diagnostico ? (e.diagnostico.length > 50 ? e.diagnostico.substring(0, 50) + '...' : e.diagnostico) : '-'}</td>
+                                            <td>${new Date(e.created_at).toLocaleString('pt-BR')}</td>
+                                        </tr>
+                                    `).join('') || '<tr><td colspan="7">Nenhuma evolução registrada</td></tr>'}
+                                </tbody>
+                            </table>
+                        </div>
+                    `;
+                    document.getElementById('evolucoesContent').innerHTML = html;
+                }
+            } catch (error) {
+                document.getElementById('evolucoesContent').innerHTML = `<div class="error">Erro ao carregar evoluções: ${error.message}</div>`;
+            }
+        }
+
+        // Executar query SQL
+        async function executeQuery() {
+            const query = document.getElementById('sqlQuery').value.trim();
+            
+            if (!query) {
+                document.getElementById('queryContent').innerHTML = '<div class="error">Por favor, digite uma query SQL.</div>';
+                return;
+            }
+
+            document.getElementById('queryContent').innerHTML = '<div class="loading">Executando query...</div>';
+
+            try {
+                const response = await fetch(`${API_BASE}/query`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ query })
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    const data = result.data;
+                    
+                    if (data.length === 0) {
+                        document.getElementById('queryContent').innerHTML = '<div class="info">Query executada com sucesso, mas nenhum resultado foi retornado.</div>';
+                        return;
+                    }
+
+                    // Obter colunas da primeira linha
+                    const columns = Object.keys(data[0]);
+                    
+                    const html = `
+                        <div class="info">
+                            Query executada com sucesso! <strong>${result.count}</strong> registro(s) retornado(s).
+                        </div>
+                        <div class="table-container">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        ${columns.map(col => `<th>${col}</th>`).join('')}
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    ${data.map(row => `
+                                        <tr>
+                                            ${columns.map(col => `<td>${row[col] !== null && row[col] !== undefined ? row[col] : '-'}</td>`).join('')}
+                                        </tr>
+                                    `).join('')}
+                                </tbody>
+                            </table>
+                        </div>
+                    `;
+                    document.getElementById('queryContent').innerHTML = html;
+                } else {
+                    document.getElementById('queryContent').innerHTML = `<div class="error">Erro: ${result.message}</div>`;
+                }
+            } catch (error) {
+                document.getElementById('queryContent').innerHTML = `<div class="error">Erro ao executar query: ${error.message}</div>`;
+            }
+        }
+
+        // Carregar estatísticas ao carregar a página
+        window.addEventListener('DOMContentLoaded', () => {
+            loadEstatisticas();
+        });
+    </script>
+</body>
+</html>
+

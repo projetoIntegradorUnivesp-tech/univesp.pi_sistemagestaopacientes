@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Painel de Senhas - Recepção</title>
+    <link rel="stylesheet" href="css/painel.css">
+</head>
+<body>
+    <header class="painel-header">
+        <div class="header-content">
+            <h1>🏥 UNIDADE DE SAÚDE</h1>
+            <p>Painel de Chamada de Senhas</p>
+            <div class="current-time" id="currentTime"></div>
+        </div>
+    </header>
+
+    <main class="painel-main">
+        <!-- SENHA ATUAL EM DESTAQUE -->
+        <section class="current-ticket-section">
+            <div class="current-ticket-container">
+                <div class="current-ticket-header">
+                    <h2>ATENDIMENTO ATUAL</h2>
+                    <div class="sector-indicator" id="currentSectorIndicator">AGUARDANDO</div>
+                </div>
+                
+                <div class="current-ticket-display" id="currentTicketDisplay">
+                    <div class="ticket-number-large" id="ticketNumberLarge">---</div>
+                    <div class="patient-name-large" id="patientNameLarge">Aguardando chamada...</div>
+                    <div class="sector-display" id="sectorDisplay">---</div>
+                </div>
+
+                <div class="next-tickets">
+                    <h3>PRÓXIMAS SENHAS</h3>
+                    <div class="next-tickets-list" id="nextTicketsList">
+                        <div class="next-ticket-item">---</div>
+                        <div class="next-ticket-item">---</div>
+                        <div class="next-ticket-item">---</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Efeitos sonoros -->
+    <audio id="callSound" preload="auto">
+        <source src="https://assets.mixkit.co/sfx/preview/mixkit-call-to-attention-258.mp3" type="audio/mpeg">
+    </audio>
+
+    <script src="js/api.js"></script>
+    <script src="js/painel.js"></script>
+</body>
+</html>

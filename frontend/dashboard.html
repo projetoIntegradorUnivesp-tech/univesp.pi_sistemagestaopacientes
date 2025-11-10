@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Sistema de Gestão</title>
+    <link rel="stylesheet" href="css/dashboard.css">
+</head>
+<body>
+    <header class="dashboard-header">
+        <div class="header-left">
+            <h1>🏥 Sistema de Gestão de Pacientes</h1>
+            <p>Protocolo Manchester - Unidade de Saúde</p>
+        </div>
+        <div class="header-right">
+            <span id="userInfo">Usuário: <span id="usernameDisplay"></span> (<span id="userRole"></span>)</span>
+            <button id="logoutBtn" class="btn-logout">Sair</button>
+        </div>
+    </header>
+
+    <main class="dashboard-main">
+        <!-- Controles -->
+        <section class="controls-section">
+            <div class="control-panel">
+                <h2>Controles de Atendimento</h2>
+                <div class="control-buttons">
+                    <button id="newPatientBtn" class="btn-primary">➕ Novo Paciente</button>
+                    <button id="callNextBtn" class="btn-secondary">📢 Chamar Próximo</button>
+                    <div class="sector-select">
+                        <label>Setor Atual:</label>
+                        <select id="currentSector">
+                            <option value="emergencia">Emergência</option>
+                            <option value="triagem">Triagem</option>
+                            <option value="atendimento">Atendimento Médico</option>
+                            <option value="exames">Exames</option>
+                            <option value="medicacao">Medicação</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Status dos Setores -->
+        <section class="status-section">
+            <h2>Status dos Setores</h2>
+            <div class="status-grid">
+                <div class="status-card" id="emergencia">
+                    <h3>🚨 Emergência</h3>
+                    <div class="queue-count">0</div>
+                    <p>Aguardando</p>
+                </div>
+                <div class="status-card" id="triagem">
+                    <h3>📋 Triagem</h3>
+                    <div class="queue-count">0</div>
+                    <p>Aguardando</p>
+                </div>
+                <div class="status-card" id="atendimento">
+                    <h3>👨‍⚕️ Atendimento</h3>
+                    <div class="queue-count">0</div>
+                    <p>Aguardando</p>
+                </div>
+                <div class="status-card" id="exames">
+                    <h3>🔬 Exames</h3>
+                    <div class="queue-count">0</div>
+                    <p>Aguardando</p>
+                </div>
+                <div class="status-card" id="medicacao">
+                    <h3>💊 Medicação</h3>
+                    <div class="queue-count">0</div>
+                    <p>Aguardando</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Fila de Atendimento -->
+        <section class="queue-section">
+            <h2>Fila de Atendimento</h2>
+            <div class="queue-container">
+                <div class="queue-column" data-setor="emergencia">
+                    <h3>🚨 Emergência</h3>
+                    <div id="emergencyQueue" class="queue-list"></div>
+                </div>
+                <div class="queue-column" data-setor="triagem">
+                    <h3>📋 Triagem</h3>
+                    <div id="triageQueue" class="queue-list"></div>
+                </div>
+                <div class="queue-column" data-setor="atendimento">
+                    <h3>👨‍⚕️ Atendimento</h3>
+                    <div id="medicalQueue" class="queue-list"></div>
+                </div>
+                <div class="queue-column" data-setor="exames">
+                    <h3>🔬 Exames</h3>
+                    <div id="examsQueue" class="queue-list"></div>
+                </div>
+                <div class="queue-column" data-setor="medicacao">
+                    <h3>💊 Medicação</h3>
+                    <div id="medicationQueue" class="queue-list"></div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Modal Novo Paciente -->
+    <div id="patientModal" class="modal">
+        <div class="modal-content">
+            <span class="close" data-modal="patientModal">&times;</span>
+            <h2>👤 Cadastrar Novo Paciente</h2>
+            <form id="patientForm">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="patientName">Nome Completo *</label>
+                        <input type="text" id="patientName" name="patientName" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="patientCpf">CPF</label>
+                        <input type="text" id="patientCpf" name="patientCpf">
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="patientAge">Idade</label>
+                        <input type="number" id="patientAge" name="patientAge">
+                    </div>
+                    <div class="form-group">
+                        <label for="patientBirthDate">Data Nasc.</label>
+                        <input type="date" id="patientBirthDate" name="patientBirthDate">
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn-primary">🎫 Cadastrar e Gerar Senha</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Triagem -->
+    <div id="triagemModal" class="modal">
+        <div class="modal-content">
+            <span class="close" data-modal="triagemModal">&times;</span>
+            <h2>📋 Triagem - Paciente</h2>
+            <div id="triagemPatientInfo" class="patient-info-triagem"></div>
+            <form id="triagemForm">
+                <input type="hidden" id="triagemPacienteId">
+                
+                <div class="form-group">
+                    <label for="triagemSymptoms">Sintomas/Queixa Principal *</label>
+                    <textarea id="triagemSymptoms" name="symptoms" rows="3" required placeholder="Descreva os sintomas..."></textarea>
+                </div>
+
+                <h3>📊 Sinais Vitais (Protocolo Manchester)</h3>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="triagemBloodPressure">Pressão Arterial</label>
+                        <input type="text" id="triagemBloodPressure" name="blood_pressure" placeholder="120/80" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="triagemHeartRate">Frequência Cardíaca</label>
+                        <input type="number" id="triagemHeartRate" name="heart_rate" placeholder="bpm" required>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="triagemTemperature">Temperatura (°C)</label>
+                        <input type="number" step="0.1" id="triagemTemperature" name="temperature" placeholder="36.5" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="triagemOxygenSaturation">Sat. O₂ (%)</label>
+                        <input type="number" id="triagemOxygenSaturation" name="oxygen_saturation" placeholder="98" required>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="triagemRespiratoryRate">Freq. Respiratória</label>
+                        <input type="number" id="triagemRespiratoryRate" name="respiratory_rate" placeholder="16" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="triagemPainLevel">Nível de Dor (0-10)</label>
+                        <input type="number" id="triagemPainLevel" name="pain_level" min="0" max="10" placeholder="0" required>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn-primary">✅ Salvar Triagem</button>
+                    <button type="button" class="btn-secondary" onclick="calcularRiscoTriagem()">📊 Calcular Risco</button>
+                </div>
+                
+                <div id="triagemRiskPreview" class="risk-preview"></div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Evolução (CORRIGIDO) -->
+    <div id="evolucaoModal" class="modal">
+        <div class="modal-content">
+            <span class="close" data-modal="evolucaoModal">&times;</span>
+            <h2>📝 Evolução - Paciente</h2>
+            <div id="evolucaoPatientInfo" class="patient-info-triagem"></div>
+            <form id="evolucaoForm">
+                <input type="hidden" id="evolucaoPacienteId">
+                <input type="hidden" id="evolucaoSetor">
+                
+                <div class="form-group">
+                    <label for="evolucaoSintomas">Sintomas/Queixa Atual</label>
+                    <textarea id="evolucaoSintomas" name="sintomas" rows="2" placeholder="Sintomas atuais..."></textarea>
+                </div>
+
+                <h3>📊 Sinais Vitais</h3>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="evolucaoPA">Pressão Arterial</label>
+                        <input type="text" id="evolucaoPA" name="pa" placeholder="120/80">
+                    </div>
+                    <div class="form-group">
+                        <label for="evolucaoFC">Frequência Cardíaca</label>
+                        <input type="number" id="evolucaoFC" name="fc" placeholder="80">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="evolucaoTemp">Temperatura (°C)</label>
+                        <input type="number" step="0.1" id="evolucaoTemp" name="temp" placeholder="36.5">
+                    </div>
+                    <div class="form-group">
+                        <label for="evolucaoSatO2">Sat. O₂ (%)</label>
+                        <input type="number" id="evolucaoSatO2" name="sato2" placeholder="98">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="evolucaoFR">Freq. Respiratória</label>
+                        <input type="number" id="evolucaoFR" name="fr" placeholder="16">
+                    </div>
+                    <div class="form-group">
+                        <label for="evolucaoDor">Nível de Dor (0-10)</label>
+                        <input type="number" id="evolucaoDor" name="dor" min="0" max="10" placeholder="0">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="evolucaoDiagnostico">Diagnóstico</label>
+                    <textarea id="evolucaoDiagnostico" name="diagnostico" rows="2" placeholder="Diagnóstico..."></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="evolucaoPrescricao">Prescrição</label>
+                    <textarea id="evolucaoPrescricao" name="prescricao" rows="2" placeholder="Medicações, exames..."></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="evolucaoObservacoes">Observações</label>
+                    <textarea id="evolucaoObservacoes" name="observacoes" rows="3" placeholder="Observações..."></textarea>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn-primary">💾 Salvar e Fechar</button>
+                </div>
+            </form>
+            
+            <div id="evolucaoHistory" class="evolucao-history"></div>
+        </div>
+    </div>
+
+    <!-- Modal Mover Paciente -->
+    <div id="movePatientModal" class="modal">
+        <div class="modal-content">
+            <span class="close" data-modal="movePatientModal">&times;</span>
+            <h2>🔄 Mover Paciente</h2>
+            <div id="movePatientInfo"></div>
+            <form id="movePatientForm">
+                <div class="form-group">
+                    <label for="newSector">Novo Setor:</label>
+                    <select id="newSector" name="newSector" required>
+                        <option value="emergencia">🚨 Emergência</option>
+                        <option value="triagem">📋 Triagem</option>
+                        <option value="atendimento">👨‍⚕️ Atendimento Médico</option>
+                        <option value="exames">🔬 Exames</option>
+                        <option value="medicacao">💊 Medicação</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="moveObservations">Observações:</label>
+                    <textarea id="moveObservations" name="moveObservations" rows="3"></textarea>
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn-primary">✅ Confirmar Movimento</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+<!-- Modal Prescrições -->
+<div id="prescricoesModal" class="modal">
+    <div class="modal-content">
+        <span class="close" data-modal="prescricoesModal">&times;</span>
+        <h2>💊 Prescrições do Paciente</h2>
+        <div id="prescricoesPatientInfo" class="patient-info-triagem"></div>
+        
+        <div class="prescricoes-container">
+            <h3>📋 Prescrições Ativas</h3>
+            <div id="prescricoesList" class="prescricoes-list">
+                <div class="prescricao-empty">Nenhuma prescrição encontrada</div>
+            </div>
+        </div>
+
+        <div class="form-actions">
+            <button type="button" class="btn-success" onclick="marcarComoAdministrado()">✅ Marcar como Administrado</button>
+        </div>
+    </div>
+</div>
+
+    <script src="js/api.js"></script>
+    <script src="js/dashboard.js"></script>
+</body>
+</html>

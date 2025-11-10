@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Sistema de Gestão</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="login-body">
+    <div class="login-container">
+        <div class="login-header">
+            <h1>🏥 Sistema de Gestão</h1>
+            <p>Unidade de Saúde - Protocolo Manchester</p>
+        </div>
+        <form id="loginForm" class="login-form">
+            <div class="form-group">
+                <label for="username">Usuário</label>
+                <input type="text" id="username" name="username" required value="admin">
+            </div>
+            <div class="form-group">
+                <label for="password">Senha</label>
+                <input type="password" id="password" name="password" required value="admin">
+            </div>
+            <button type="submit" class="btn-login">Entrar no Sistema</button>
+        </form>
+        <div id="message" class="message"></div>
+        
+        <div class="login-info">
+            <h3>Usuários de Teste:</h3>
+            <p><strong>admin</strong> / admin - Acesso total</p>
+            <p><strong>medico</strong> / medico - Atendimento médico</p>
+            <p><strong>enfermeiro</strong> / enfermeiro - Medicação/exames</p>
+            <p><strong>triagem</strong> / triagem - Triagem</p>
+        </div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script src="js/auth.js"></script>
+</body>
+</html>

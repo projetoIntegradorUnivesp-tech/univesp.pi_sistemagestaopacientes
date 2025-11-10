@@ -1,0 +1,304 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+body {
+    background: linear-gradient(135deg, #1a1a2e, #16213e);
+    color: white;
+    min-height: 100vh;
+    overflow-x: hidden;
+    display: flex;
+    flex-direction: column;
+}
+
+.painel-header {
+    background: rgba(0, 0, 0, 0.4);
+    padding: 1.5rem 2rem;
+    text-align: center;
+    backdrop-filter: blur(10px);
+    border-bottom: 3px solid rgba(255, 255, 255, 0.1);
+    flex-shrink: 0;
+}
+
+.header-content h1 {
+    font-size: 2.8rem;
+    margin-bottom: 0.5rem;
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+    letter-spacing: 2px;
+}
+
+.header-content p {
+    font-size: 1.4rem;
+    opacity: 0.9;
+    margin-bottom: 0.5rem;
+}
+
+.current-time {
+    font-size: 1.6rem;
+    font-weight: bold;
+    color: #4caf50;
+    margin-top: 0.5rem;
+}
+
+.painel-main {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+    overflow: auto;
+}
+
+/* SEÇÃO DA SENHA ATUAL */
+.current-ticket-section {
+    width: 100%;
+    max-width: 900px;
+    margin: 0 auto;
+}
+
+.current-ticket-container {
+    background: rgba(255, 255, 255, 0.95);
+    border-radius: 25px;
+    padding: 3rem;
+    text-align: center;
+    box-shadow: 0 25px 50px rgba(0, 0, 0, 0.4);
+    color: #333;
+    border: 5px solid #2a5298;
+}
+
+.current-ticket-header {
+    margin-bottom: 3rem;
+}
+
+.current-ticket-header h2 {
+    font-size: 2.5rem;
+    color: #2a5298;
+    margin-bottom: 1rem;
+    text-transform: uppercase;
+    letter-spacing: 3px;
+}
+
+.sector-indicator {
+    display: inline-block;
+    padding: 0.8rem 2rem;
+    background: #2a5298;
+    color: white;
+    border-radius: 30px;
+    font-weight: bold;
+    font-size: 1.3rem;
+    text-transform: uppercase;
+}
+
+.current-ticket-display {
+    margin: 3rem 0;
+    padding: 3rem;
+    background: linear-gradient(135deg, #2a5298, #1e3c72);
+    border-radius: 20px;
+    color: white;
+    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
+    border: 3px solid rgba(255, 255, 255, 0.2);
+    min-height: 300px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+}
+
+.ticket-number-large {
+    font-size: 10rem;
+    font-weight: bold;
+    line-height: 1;
+    margin-bottom: 1.5rem;
+    text-shadow: 4px 4px 8px rgba(0, 0, 0, 0.4);
+    color: #ffeb3b;
+}
+
+.patient-name-large {
+    font-size: 3rem;
+    margin-bottom: 2rem;
+    font-weight: 600;
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+    text-align: center;
+}
+
+.sector-display {
+    font-size: 2.5rem;
+    font-weight: bold;
+    padding: 1rem 2rem;
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 15px;
+    display: inline-block;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    margin-top: 1rem;
+}
+
+.next-tickets {
+    margin-top: 3rem;
+}
+
+.next-tickets h3 {
+    color: #2a5298;
+    margin-bottom: 1.5rem;
+    font-size: 1.8rem;
+}
+
+.next-tickets-list {
+    display: flex;
+    justify-content: center;
+    gap: 2rem;
+    flex-wrap: wrap;
+}
+
+.next-ticket-item {
+    background: #e3f2fd;
+    padding: 1.5rem 2rem;
+    border-radius: 15px;
+    font-size: 2rem;
+    font-weight: bold;
+    color: #2a5298;
+    min-width: 120px;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+}
+
+/* CORES DOS SETORES */
+.sector-triagem { background: #ff9800 !important; }
+.sector-atendimento { background: #2196f3 !important; }
+.sector-exames { background: #9c27b0 !important; }
+.sector-medicacao { background: #4caf50 !important; }
+.sector-emergencia { background: #f44336 !important; }
+
+/* ANIMAÇÕES */
+@keyframes pulse {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+    100% { transform: scale(1); }
+}
+
+@keyframes highlight {
+    0% { background-color: #2a5298; }
+    50% { background-color: #3a62a8; }
+    100% { background-color: #2a5298; }
+}
+
+@keyframes flash {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.7; }
+}
+
+@keyframes slideIn {
+    from { 
+        transform: translateY(-50px);
+        opacity: 0;
+    }
+    to { 
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+
+.current-ticket-display.highlight {
+    animation: highlight 2s ease-in-out, flash 0.5s ease-in-out 3;
+}
+
+.ticket-number-large.new-call {
+    animation: slideIn 0.8s ease-out, pulse 2s ease-in-out 3;
+}
+
+/* RESPONSIVO */
+@media (max-width: 1024px) {
+    .ticket-number-large {
+        font-size: 8rem;
+    }
+    
+    .patient-name-large {
+        font-size: 2.5rem;
+    }
+    
+    .sector-display {
+        font-size: 2rem;
+    }
+}
+
+@media (max-width: 768px) {
+    .painel-header {
+        padding: 1rem;
+    }
+    
+    .header-content h1 {
+        font-size: 2rem;
+    }
+    
+    .header-content p {
+        font-size: 1.2rem;
+    }
+    
+    .current-time {
+        font-size: 1.3rem;
+    }
+    
+    .current-ticket-container {
+        padding: 2rem;
+        margin: 1rem;
+    }
+    
+    .ticket-number-large {
+        font-size: 5rem;
+    }
+    
+    .patient-name-large {
+        font-size: 1.8rem;
+    }
+    
+    .sector-display {
+        font-size: 1.5rem;
+        padding: 0.8rem 1.5rem;
+    }
+    
+    .next-ticket-item {
+        font-size: 1.5rem;
+        padding: 1rem 1.5rem;
+        min-width: 100px;
+    }
+    
+    .current-ticket-header h2 {
+        font-size: 2rem;
+    }
+    
+    .sector-indicator {
+        font-size: 1.1rem;
+        padding: 0.6rem 1.5rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .ticket-number-large {
+        font-size: 4rem;
+    }
+    
+    .patient-name-large {
+        font-size: 1.5rem;
+    }
+    
+    .sector-display {
+        font-size: 1.2rem;
+    }
+    
+    .next-tickets-list {
+        gap: 1rem;
+    }
+    
+    .next-ticket-item {
+        font-size: 1.2rem;
+        padding: 0.8rem 1rem;
+        min-width: 80px;
+    }
+    
+    .current-ticket-display {
+        padding: 2rem;
+        margin: 2rem 0;
+    }
+}
