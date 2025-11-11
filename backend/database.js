@@ -1,14 +1,31 @@
 const sqlite3 = require('sqlite3').verbose();
 const path = require('path');
 
-const dbPath = path.join(__dirname, 'database.db');
+// Detectar se está rodando na Vercel
+const isVercel = process.env.VERCEL || process.env.VERCEL_ENV;
+
+// Definir caminho do banco de dados
+// Na Vercel, usar /tmp (único diretório com escrita)
+// Em desenvolvimento local, usar o diretório atual
+let dbPath;
+if (isVercel) {
+    // Na Vercel, usar /tmp
+    dbPath = '/tmp/database.db';
+    console.log('🔧 Ambiente Vercel detectado - usando /tmp para banco de dados');
+} else {
+    // Em desenvolvimento, usar diretório atual
+    dbPath = path.join(__dirname, 'database.db');
+}
 
 // Criar ou conectar ao banco de dados
 const db = new sqlite3.Database(dbPath, (err) => {
     if (err) {
         console.error('❌ Erro ao conectar ao banco de dados:', err.message);
     } else {
-        console.log('✅ Conectado ao banco de dados SQLite');
+        console.log(`✅ Conectado ao banco de dados SQLite: ${dbPath}`);
+        if (isVercel) {
+            console.log('⚠️  ATENÇÃO: Dados serão perdidos após o cold start. Considere migrar para Vercel Postgres.');
+        }
     }
 });
 

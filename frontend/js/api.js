@@ -1,5 +1,6 @@
 // API Service - Comunicação com o backend
-const API_BASE = 'http://localhost:3000/api';
+// Usa URL relativa para funcionar tanto localmente quanto na Vercel
+const API_BASE = '/api';
 
 // Definir ApiService no escopo global
 window.ApiService = {

@@ -397,7 +397,7 @@ Todas as respostas da API seguem um padrão consistente:
 - Node.js (versão 18 ou superior)
 - NPM (geralmente incluído com Node.js)
 
-### 10.2 Instalação
+### 10.2 Instalação Local
 
 1. Navegar para o diretório do backend:
 ```bash
@@ -427,6 +427,25 @@ O sistema vem com usuários pré-configurados para teste:
 - **Médico**: username: `medico`, password: `medico`
 - **Enfermeiro**: username: `enfermeiro`, password: `enfermeiro`
 - **Triagem**: username: `triagem`, password: `triagem`
+
+## 10.5 Deploy na Vercel
+
+O projeto está configurado para deploy na Vercel. Para instruções detalhadas, consulte o arquivo **[DEPLOY_VERCEL.md](./DEPLOY_VERCEL.md)**.
+
+### Resumo Rápido:
+
+1. **Conectar repositório Git à Vercel**
+2. **Fazer deploy** (automático após push)
+3. **Acessar a URL fornecida pela Vercel**
+
+### ⚠️ Importante sobre o Banco de Dados:
+
+O projeto usa SQLite que será armazenado em `/tmp` na Vercel. Isso significa que:
+- ✅ O projeto funciona e faz deploy com sucesso
+- ⚠️ Os dados serão perdidos após cold starts ou novos deploys
+- 💡 **Para produção**: Migre para Vercel Postgres ou outro banco persistente
+
+Veja o guia completo em **[DEPLOY_VERCEL.md](./DEPLOY_VERCEL.md)** para mais detalhes.
 
 ## 11. Considerações Técnicas
 
