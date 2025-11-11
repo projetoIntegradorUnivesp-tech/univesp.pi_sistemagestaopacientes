@@ -176,25 +176,90 @@ Isso iniciará um servidor local que simula o ambiente da Vercel.
 
 ## 🐛 Resolução de Problemas
 
+### Erro 404: NOT_FOUND
+
+**Sintoma**: Ao acessar a URL do projeto na Vercel, aparece erro "404: NOT_FOUND"
+
+**Causas possíveis**:
+1. Arquivos do frontend não estão sendo incluídos no deploy
+2. Caminhos dos arquivos incorretos na Vercel
+3. Configuração do `vercel.json` incorreta
+
+**Soluções**:
+
+#### 1. Verificar se os arquivos estão no repositório
+```bash
+# Certifique-se de que os arquivos do frontend estão commitados
+git status
+git add frontend/
+git commit -m "Adicionar arquivos do frontend"
+git push
+```
+
+#### 2. Verificar logs da Vercel
+- Acesse o painel da Vercel
+- Vá em "Deployments" → Selecione o deploy → "Functions"
+- Verifique os logs para ver erros de caminho
+
+#### 3. Verificar configuração do projeto
+- **Root Directory**: Deixe em branco (raiz do projeto)
+- **Build Command**: Deixe em branco
+- **Output Directory**: Deixe em branco
+- **Install Command**: `npm install`
+
+#### 4. Verificar estrutura de pastas
+Certifique-se de que a estrutura está assim:
+```
+/
+├── backend/
+│   ├── server.js
+│   └── ...
+├── frontend/
+│   ├── login.html
+│   ├── dashboard.html
+│   └── ...
+├── vercel.json
+└── package.json
+```
+
+#### 5. Testar localmente com Vercel CLI
+```bash
+# Instalar Vercel CLI
+npm install -g vercel
+
+# Testar localmente
+vercel dev
+```
+
+#### 6. Verificar caminhos no código
+O `server.js` agora detecta automaticamente o caminho correto. Se ainda houver problemas:
+- Verifique os logs da função serverless na Vercel
+- Os logs mostrarão qual caminho está sendo usado
+- Ajuste o código se necessário
+
 ### Erro: "Module not found"
 - Verifique se todas as dependências estão no `package.json`
 - Execute `npm install` localmente para verificar
+- Certifique-se de que o `package.json` está na raiz do projeto
 
 ### Erro: "Function timeout"
 - Verifique se há loops infinitos no código
 - Otimize consultas ao banco de dados
+- Verifique se há processos bloqueantes
 
 ### Dados não persistem
 - **Normal**: SQLite em `/tmp` não persiste dados
 - **Solução**: Migre para Vercel Postgres ou outro banco persistente
 
-### Erro 404 nas rotas
-- Verifique o `vercel.json`
-- Certifique-se de que as rotas estão configuradas corretamente
-
 ### Assets não carregam
 - Verifique os caminhos nos arquivos HTML
-- Certifique-se de que as rotas de assets estão no `vercel.json`
+- Certifique-se de que os arquivos CSS/JS estão na pasta `frontend/css` e `frontend/js`
+- Verifique se as rotas de assets estão funcionando (devem ser servidas pelo Express)
+
+### Erro ao carregar páginas HTML
+- Verifique se os arquivos HTML existem na pasta `frontend/`
+- Verifique os logs da função serverless
+- Certifique-se de que o `vercel.json` está roteando tudo para `backend/server.js`
 
 ## 📞 Suporte
 

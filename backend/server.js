@@ -1,6 +1,7 @@
 const express = require('express');
 const cors = require('cors');
 const path = require('path');
+const fs = require('fs');
 const db = require('./database');
 
 const authRoutes = require('./routes/auth');
@@ -11,46 +12,131 @@ const adminRoutes = require('./routes/admin');
 const app = express();
 const PORT = process.env.PORT || 3000;
 
+// Detectar se está na Vercel
+const isVercel = process.env.VERCEL || process.env.VERCEL_ENV;
+
+// Determinar o caminho base dos arquivos
+// Na Vercel, os arquivos estão no mesmo nível ou em estrutura diferente
+const getBasePath = () => {
+    // Lista de caminhos possíveis para tentar
+    const possiblePaths = [
+        path.join(__dirname, '../frontend'),  // Caminho relativo (local)
+        path.join(process.cwd(), 'frontend'),  // Caminho baseado em cwd (Vercel)
+        path.join(__dirname, '../../frontend'), // Alternativa
+        './frontend',  // Caminho relativo simples
+        path.resolve('./frontend')  // Caminho absoluto resolvido
+    ];
+    
+    // Tentar encontrar um caminho válido
+    for (const testPath of possiblePaths) {
+        try {
+            const loginPath = path.join(testPath, 'login.html');
+            if (fs.existsSync(loginPath)) {
+                console.log('✅ Frontend encontrado em:', testPath);
+                return testPath;
+            }
+        } catch (e) {
+            // Continuar tentando
+        }
+    }
+    
+    // Se nenhum caminho funcionar, usar o primeiro (relativo)
+    console.log('⚠️  Frontend não encontrado, usando caminho padrão:', possiblePaths[0]);
+    return possiblePaths[0];
+};
+
+const frontendPath = getBasePath();
+console.log('📁 Frontend path final:', frontendPath);
+
 // Middleware
 app.use(cors());
 app.use(express.json());
 
-// Servir arquivos estáticos do frontend (apenas em desenvolvimento local)
-if (!process.env.VERCEL) {
-    app.use(express.static(path.join(__dirname, '../frontend')));
-}
+// Endpoint de debug (apenas em desenvolvimento/Vercel)
+app.get('/api/debug/paths', (req, res) => {
+    res.json({
+        frontendPath: frontendPath,
+        __dirname: __dirname,
+        processCwd: process.cwd(),
+        isVercel: isVercel,
+        files: {
+            loginExists: fs.existsSync(path.join(frontendPath, 'login.html')),
+            dashboardExists: fs.existsSync(path.join(frontendPath, 'dashboard.html')),
+            cssExists: fs.existsSync(path.join(frontendPath, 'css')),
+            jsExists: fs.existsSync(path.join(frontendPath, 'js'))
+        }
+    });
+});
 
-// Rotas API
+// Rotas API (devem vir antes dos arquivos estáticos)
 app.use('/api/auth', authRoutes);
 app.use('/api/pacientes', pacienteRoutes);
 app.use('/api/atendimentos', atendimentoRoutes);
 app.use('/api/admin', adminRoutes);
 
-// Rotas para páginas (apenas em desenvolvimento local)
-if (!process.env.VERCEL) {
-    app.get('/', (req, res) => {
-        res.sendFile(path.join(__dirname, '../frontend/login.html'));
-    });
+// Servir arquivos estáticos do frontend (CSS, JS, assets)
+app.use('/css', express.static(path.join(frontendPath, 'css')));
+app.use('/js', express.static(path.join(frontendPath, 'js')));
+app.use('/assets', express.static(path.join(frontendPath, 'assets')));
 
-    app.get('/dashboard', (req, res) => {
-        res.sendFile(path.join(__dirname, '../frontend/dashboard.html'));
+// Rotas para páginas HTML
+app.get('/', (req, res) => {
+    const filePath = path.join(frontendPath, 'login.html');
+    res.sendFile(filePath, (err) => {
+        if (err) {
+            console.error('Erro ao enviar login.html:', err);
+            res.status(404).send('Página não encontrada');
+        }
     });
+});
 
-    app.get('/painel', (req, res) => {
-        res.sendFile(path.join(__dirname, '../frontend/painel.html'));
+app.get('/dashboard', (req, res) => {
+    const filePath = path.join(frontendPath, 'dashboard.html');
+    res.sendFile(filePath, (err) => {
+        if (err) {
+            console.error('Erro ao enviar dashboard.html:', err);
+            res.status(404).send('Página não encontrada');
+        }
     });
+});
 
-    app.get('/admin', (req, res) => {
-        res.sendFile(path.join(__dirname, '../frontend/admin.html'));
+app.get('/painel', (req, res) => {
+    const filePath = path.join(frontendPath, 'painel.html');
+    res.sendFile(filePath, (err) => {
+        if (err) {
+            console.error('Erro ao enviar painel.html:', err);
+            res.status(404).send('Página não encontrada');
+        }
     });
-}
+});
+
+app.get('/admin', (req, res) => {
+    const filePath = path.join(frontendPath, 'admin.html');
+    res.sendFile(filePath, (err) => {
+        if (err) {
+            console.error('Erro ao enviar admin.html:', err);
+            res.status(404).send('Página não encontrada');
+        }
+    });
+});
+
+app.get('/login.html', (req, res) => {
+    const filePath = path.join(frontendPath, 'login.html');
+    res.sendFile(filePath, (err) => {
+        if (err) {
+            console.error('Erro ao enviar login.html:', err);
+            res.status(404).send('Página não encontrada');
+        }
+    });
+});
 
 // Handler para Vercel (serverless function)
-// Na Vercel, as rotas são gerenciadas pelo vercel.json
+// Exporta o app para ser usado como serverless function
 module.exports = app;
 
-// Iniciar servidor apenas em desenvolvimento local
-if (!process.env.VERCEL) {
+// Iniciar servidor apenas em desenvolvimento local (quando não estiver na Vercel)
+// Na Vercel, o servidor é iniciado automaticamente como serverless function
+if (!process.env.VERCEL && !process.env.VERCEL_ENV) {
     app.listen(PORT, () => {
         console.log('=================================');
         console.log('🚀 SISTEMA GESTÃO DE PACIENTES');
